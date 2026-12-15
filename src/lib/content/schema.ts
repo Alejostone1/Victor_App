@@ -120,6 +120,54 @@ export const translateSchema = z.object({
   accept: z.array(nonEmpty).optional(),
 });
 
+/** Palabra en inglés escrita solo con letras (para armar o deletrear). */
+const letterWord = z.string().regex(/^[A-Za-z]{2,12}$/, "solo letras, de 2 a 12");
+
+/** Arma la palabra tocando fichas de letras (sin teclado). Se ve una imagen o la palabra en español. */
+export const spellWordSchema = z
+  .object({
+    ...base,
+    type: z.literal("spell_word"),
+    answer: letterWord,
+    /** Pista en español ("rojo"). */
+    es: z.string().optional(),
+    ...visualFields,
+    /** Letras de más para despistar (por defecto se eligen solas). */
+    extra: z.string().regex(/^[a-z]*$/).optional(),
+  })
+  .refine((e) => Boolean(e.es || e.emoji || e.color || e.symbol), { message: "spell_word necesita es o algo que se vea" });
+
+/** Escucha el deletreo ("D… O… G") y escribe la palabra. */
+export const listenSpellSchema = z.object({
+  ...base,
+  type: z.literal("listen_spell"),
+  answer: letterWord,
+  /** Qué significa, se muestra al corregir. */
+  es: z.string().optional(),
+});
+
+/** Mira la imagen y escribe la palabra en inglés (con pista de letras si la pide). */
+export const seeTypeSchema = z.object({
+  ...base,
+  type: z.literal("see_type"),
+  visual: visualSchema,
+  answer: nonEmpty,
+  accept: z.array(nonEmpty).optional(),
+  es: z.string().optional(),
+});
+
+/** Escucha una frase, mira la imagen y responde Sí o No. */
+export const trueFalseSchema = z.object({
+  ...base,
+  type: z.literal("true_false"),
+  audio: nonEmpty,
+  visual: visualSchema,
+  isTrue: z.boolean(),
+  /** Lo que sí es, en inglés (se muestra si la frase era falsa). */
+  correct: z.string().optional(),
+  es: z.string().optional(),
+});
+
 export const matchPairsSchema = z.object({
   ...base,
   type: z.literal("match_pairs"),
@@ -151,6 +199,10 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   dialogueSchema,
   tapChooseSchema,
   pictureChooseSchema,
+  spellWordSchema,
+  listenSpellSchema,
+  seeTypeSchema,
+  trueFalseSchema,
 ]);
 
 export const vocabItemSchema = z.object({

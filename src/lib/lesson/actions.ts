@@ -5,6 +5,7 @@ import { z } from "zod";
 import { LEARNING_RULES, XP_RULES } from "@/lib/config";
 import { getLessonRef, getNextLesson } from "@/lib/content/loader";
 import { buildReinforcementLesson, parseReinforcementId } from "@/lib/content/reinforcement";
+import { buildTopicLesson, parseTopicId } from "@/lib/content/topicPractice";
 import type { Lesson, Unit } from "@/lib/content/schema";
 import { addDays, localDate, startOfLocalDay } from "@/lib/dates";
 import type { AchievementView } from "@/lib/gamification/achievements";
@@ -49,10 +50,15 @@ export type LessonResultOutput =
     }
   | { ok: false };
 
-/** Lección normal (del contenido) o de refuerzo (generada por errorTag). */
+/** Lección normal (del contenido), de refuerzo (por errorTag) o de práctica de un tema (por unidad). */
 function resolveLesson(lessonId: string): { lesson: Lesson; unit: Unit | null } | null {
   const ref = getLessonRef(lessonId);
   if (ref) return { lesson: ref.lesson, unit: ref.unit };
+  const topicUnit = parseTopicId(lessonId);
+  if (topicUnit) {
+    const topic = buildTopicLesson(topicUnit);
+    return topic ? { lesson: topic, unit: null } : null;
+  }
   const tag = parseReinforcementId(lessonId);
   const lesson = tag ? buildReinforcementLesson(tag) : null;
   return lesson ? { lesson, unit: null } : null;
