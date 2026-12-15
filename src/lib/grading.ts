@@ -121,3 +121,18 @@ export function prettySentence(text: string): string {
   const trimmed = text.replace(/\s+([?!.,])/g, "$1").trim();
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
+
+/** Deletreo: solo cuentan las letras, en orden. Una letra de más o de menos en palabras largas es "casi". */
+export function gradeSpelling(input: string, answer: string): GradeResult {
+  const clean = (t: string) => t.toLowerCase().replace(/[^a-z]/g, "");
+  const given = clean(input);
+  const expected = clean(answer);
+  if (!given) return "wrong";
+  if (given === expected) return "correct";
+  return expected.length >= 4 && levenshtein(given, expected) <= 1 ? "almost" : "wrong";
+}
+
+/** "dog" → "D. O. G." (así la voz dice cada letra por separado). */
+export function spelledOut(word: string): string {
+  return `${word.toUpperCase().split("").join(". ")}.`;
+}

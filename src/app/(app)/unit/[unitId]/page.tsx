@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UnitLessonPath } from "@/components/path/UnitPath";
+import { TopicPracticeCard } from "@/components/path/TopicPracticeCard";
 import { WordChips } from "@/components/path/WordChips";
 import { UI_STRINGS } from "@/lib/config";
 import { getStageOf, getUnit, getUnits } from "@/lib/content/loader";
@@ -96,6 +97,9 @@ async function UnitContent({ params }: { params: PageProps<"/unit/[unitId]">["pa
       <div className="flex flex-col gap-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-border" />}>
           <UnitLessonPath unit={unit} />
+        </Suspense>
+        <Suspense fallback={<div className="h-36 animate-pulse rounded-3xl bg-border" />}>
+          <TopicPracticeCard unit={unit} />
         </Suspense>
         {next && (
           <Link

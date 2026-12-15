@@ -6,12 +6,16 @@ import { Dialogue } from "./Dialogue";
 import { FillBlank } from "./FillBlank";
 import { Flashcard } from "./Flashcard";
 import { ListenChoose } from "./ListenChoose";
+import { ListenSpell } from "./ListenSpell";
 import { ListenType } from "./ListenType";
 import { MatchPairs } from "./MatchPairs";
 import { PictureChoose } from "./PictureChoose";
+import { SeeType } from "./SeeType";
 import { SpeakRepeat } from "./SpeakRepeat";
+import { SpellWord } from "./SpellWord";
 import { TapChoose } from "./TapChoose";
 import { Translate } from "./Translate";
+import { TrueFalse } from "./TrueFalse";
 import { WordOrder } from "./WordOrder";
 
 type Props = {
@@ -47,6 +51,14 @@ export function ExerciseRenderer({ exercise, ...rest }: Props) {
       return <TapChoose exercise={exercise} {...rest} />;
     case "picture_choose":
       return <PictureChoose exercise={exercise} {...rest} />;
+    case "spell_word":
+      return <SpellWord exercise={exercise} {...rest} />;
+    case "listen_spell":
+      return <ListenSpell exercise={exercise} {...rest} />;
+    case "see_type":
+      return <SeeType exercise={exercise} {...rest} />;
+    case "true_false":
+      return <TrueFalse exercise={exercise} {...rest} />;
     default: {
       const unreachable: never = exercise;
       return unreachable;

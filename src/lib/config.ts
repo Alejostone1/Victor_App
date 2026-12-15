@@ -97,6 +97,13 @@ export const ERROR_TAG_LABELS: Record<string, { title: string; icon: string }> =
 };
 
 export const UI_STRINGS = {
+  topicPractice: {
+    lessonTitle: (unit: string) => `Practicar: ${unit}`,
+    title: "Practicar este tema",
+    hint: "Unos 5 minutos con lo que ya aprendiste. Cada vez sale distinto: escuchar, elegir, escribir y hablar.",
+    button: "Practicar ahora",
+    lockedHint: "Termina la primera lección de este tema para poder practicarlo.",
+  },
   check: "Comprobar",
   continue: "Continuar",
   tryAgain: "Intentar de nuevo",
@@ -175,7 +182,19 @@ export const UI_STRINGS = {
       dialogue: "Conversación",
       tap_choose: "Escucha y toca la correcta",
       picture_choose: "¿Cómo se dice en inglés?",
+      spell_word: "Arma la palabra en inglés",
+      listen_spell: "Escucha las letras y escribe la palabra",
+      see_type: "Escribe en inglés lo que ves",
+      true_false: "Escucha: ¿es correcto?",
     },
+    spellEmpty: "Toca las letras en orden",
+    spellErase: "Borrar",
+    spellLetters: "Letra por letra",
+    seeTypeHint: "Ver una pista",
+    seeTypeHintLabel: "Empieza así:",
+    yes: "Sí",
+    no: "No",
+    trueFalseCorrect: (correct: string) => `No. Lo correcto: ${correct}`,
     soundsLike: "Suena como",
     tapAgainToHear: "Toca para escucharlo otra vez",
     tapToFlip: "Toca la tarjeta para ver qué significa",
