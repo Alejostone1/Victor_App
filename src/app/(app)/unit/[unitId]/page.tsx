@@ -63,6 +63,10 @@ async function UnitContent({ params }: { params: PageProps<"/unit/[unitId]">["pa
           </div>
         </header>
 
+        <Suspense fallback={<div className="h-36 animate-pulse rounded-3xl bg-border" />}>
+          <TopicPracticeCard unit={unit} />
+        </Suspense>
+
         {unit.canDo && unit.canDo.length > 0 && (
           <section className="flex flex-col gap-3 rounded-3xl border-2 border-border bg-surface p-5" aria-labelledby="cando-title">
             <h2 id="cando-title" className="text-xl font-extrabold">
@@ -97,9 +101,6 @@ async function UnitContent({ params }: { params: PageProps<"/unit/[unitId]">["pa
       <div className="flex flex-col gap-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-border" />}>
           <UnitLessonPath unit={unit} />
-        </Suspense>
-        <Suspense fallback={<div className="h-36 animate-pulse rounded-3xl bg-border" />}>
-          <TopicPracticeCard unit={unit} />
         </Suspense>
         {next && (
           <Link

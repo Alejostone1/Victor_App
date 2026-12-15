@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { Anna } from "@/components/anna/Anna";
 import { MiniListen } from "@/components/lesson/AudioButtons";
 import { Button } from "@/components/ui/Button";
 import { UI_STRINGS } from "@/lib/config";
@@ -32,13 +33,16 @@ export function FeedbackSheet({ feedback, titleIndex, onContinue }: Props) {
           <div className="mx-auto flex max-w-[720px] flex-col gap-4">
             <div className="flex items-start gap-3">
               <motion.span
-                initial={{ scale: 0, rotate: -30 }}
+                initial={{ scale: 0, rotate: -15 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 400, damping: 14, delay: 0.1 }}
-                className="text-4xl"
-                aria-hidden="true"
+                className="flex"
               >
-                {feedback.result === "correct" ? "✅" : feedback.result === "almost" ? "👍" : "💡"}
+                <Anna
+                  size={76}
+                  mood={feedback.result === "correct" ? "celebrate" : feedback.result === "almost" ? "happy" : "think"}
+                  talkWithVoice
+                />
               </motion.span>
               <div className="flex flex-1 flex-col gap-1">
                 <p

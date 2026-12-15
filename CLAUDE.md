@@ -71,6 +71,12 @@ Next.js 16 (App Router, `src/`, TS estricto) · Tailwind CSS v4 · Framer Motion
 - Sonidos con Web Audio en `src/lib/sound.ts` (sin mp3); silencio guardado en `localStorage`.
 - Pronunciación: `scorePronunciation` (LCS por palabras, tolera 1 letra en palabras ≥ 4) y `pickBestAlternative` en `src/lib/speech/compare.ts`.
 
+## Interfaz renovada (dic 2026)
+- **Anna** (`components/anna/Anna.tsx`): personaje en SVG (no emoji) con `mood` happy/wave/celebrate/think; parpadea y saluda con CSS (`anna-*` en `globals.css`). Con `talkWithVoice` mueve la boca mientras suena la voz: `tts.ts` expone `subscribeSpeaking`/`isSpeakingNow` (`useSyncExternalStore`). Sale en el inicio, el panel de acierto/error de las lecciones y el chat del tutor.
+- **Inicio**: encabezado azul con Anna que saluda según la hora de Bogotá, fecha, estrellas, racha y meta; tarjeta 🎁 **Novedades**; Continuar; **Frase del día** (`lib/content/dailyPhrases.ts`, una por día local); **Práctica rápida** (Letras/Números/Colores → `/practice/unit/…` si ya empezó la unidad, si no a la unidad).
+- **Novedades** (`lib/whatsNew.ts` + `components/home/WhatsNew.tsx`): la hoja se abre sola una vez por `WHATS_NEW.id` (guardado en `localStorage`); la tarjeta y las etiquetas "NUEVO" se ven `highlightDays` días desde `releasedOn`. Para anunciar algo nuevo: cambiar `id`, fecha e `items`.
+- Página de unidad: "Practicar este tema" va justo debajo del encabezado.
+
 ## Gamificación y repaso (Fase 3)
 - **Día local**: todo se cuenta en `APP_CONFIG.timeZone` (America/Bogota) con `src/lib/dates.ts`; el servidor decide la fecha, no el cliente.
 - **Racha** (`lib/gamification/streak.ts`, pura): un día cuenta si tiene fila en `daily_activity` con minutos/lección/repaso. 1 día sin práctica por semana (lunes–domingo) no rompe la racha si queda entre dos días activos. Hoy sin práctica no rompe (el día no ha terminado).

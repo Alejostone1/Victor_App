@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import Link from "next/link";
+import { Anna } from "@/components/anna/Anna";
 import { MiniListen } from "@/components/lesson/AudioButtons";
 import { useSpeechRecognitionSupport } from "@/components/lesson/Pronunciation";
 import { Button } from "@/components/ui/Button";
@@ -158,9 +159,7 @@ export function TutorChat({ enabled, voiceRate }: Props) {
             >
               ✕
             </Link>
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success-soft text-2xl" aria-hidden="true">
-              👩
-            </span>
+            <Anna size={44} talkWithVoice />
             <div className="flex min-w-0 flex-1 flex-col">
               <h1 className="truncate text-xl font-extrabold leading-tight">{t.title}</h1>
               {scenario && (
@@ -292,9 +291,7 @@ function ScenarioPicker({ onPick }: { onPick: (s: TutorScenario) => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3 rounded-3xl bg-success-soft p-4">
-        <span className="text-4xl" aria-hidden="true">
-          👩
-        </span>
+        <Anna size={72} mood="wave" />
         <p className="text-lg">{t.intro}</p>
       </div>
       <h2 className="text-2xl font-extrabold">{t.chooseTitle}</h2>
@@ -334,9 +331,7 @@ function Bubble({ message, live }: { message: ChatMessage; live: boolean }) {
   const reply = parseTutorReply(message.content);
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex items-start gap-2">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-soft text-xl" aria-hidden="true">
-        👩
-      </span>
+      <Anna size={40} />
       <div className="flex max-w-[85%] flex-col gap-2 rounded-3xl rounded-bl-md border-2 border-border bg-surface px-4 py-3">
         <div className="flex items-start gap-2">
           <p lang="en" className="flex-1 text-xl font-bold">

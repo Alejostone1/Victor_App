@@ -81,3 +81,32 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Anna (components/anna/Anna.tsx): parpadeo, saludo, boca que habla y salto de alegría. */
+@keyframes anna-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes anna-wave {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  65% { transform: rotate(-22deg); }
+  75% { transform: rotate(14deg); }
+  85% { transform: rotate(-12deg); }
+}
+@keyframes anna-talk {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes anna-jump {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+}
+@keyframes soft-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.anna-blink { animation: anna-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+.anna-wave { animation: anna-wave 3s ease-in-out infinite; transform-box: view-box; transform-origin: 90px 100px; }
+.anna-talk { animation: anna-talk 0.32s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anna-jump { animation: anna-jump 1.2s ease-in-out infinite; }
+.soft-pulse { animation: soft-pulse 2.4s ease-in-out infinite; }

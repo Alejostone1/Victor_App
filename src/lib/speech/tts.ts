@@ -4,6 +4,11 @@ import { SPEECH_CONFIG } from "@/lib/config";
 let cachedVoice: SpeechSynthesisVoice | null = null;
 let defaultRate: number = SPEECH_CONFIG.normalRate;
 
+// --- ¿Está sonando la voz? (para que Anna mueva la boca) ---
+let speakTurn = 0;
+let speakingNow = false;
+const speakingListeners = new Set<() => void>();
+
 export function isSpeechSynthesisSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
@@ -70,6 +75,7 @@ export function warmUpVoices(): void {
 export function speak(text: string, opts: { slow?: boolean } = {}): Promise<void> {
   if (!isSpeechSynthesisSupported()) return Promise.resolve();
   const synth = window.speechSynthesis;
+  const turn = ++speakTurn;
   synth.cancel();
   // Safari a veces deja la síntesis en pausa tras cancelar o al volver a la pestaña.
   if (synth.paused) synth.resume();
@@ -86,6 +92,8 @@ export function speak(text: string, opts: { slow?: boolean } = {}): Promise<void
       if (done) return;
       done = true;
       clearTimeout(guard);
+      // Solo el audio más reciente apaga el aviso (cancelar el anterior no debe callar a Anna).
+      if (turn === speakTurn) setSpeaking(false);
       resolve();
     };
     // Si el navegador nunca avisa el final (pasa en iOS), no dejamos botones bloqueados.
@@ -93,6 +101,7 @@ export function speak(text: string, opts: { slow?: boolean } = {}): Promise<void
     utterance.onend = finish;
     utterance.onerror = finish;
     synth.speak(utterance);
+    setSpeaking(true);
   });
 }
 
@@ -126,4 +135,22 @@ if (typeof document !== "undefined") {
 
 export function stopSpeaking(): void {
   if (isSpeechSynthesisSupported()) window.speechSynthesis.cancel();
+  speakTurn++;
+  setSpeaking(false);
+}
+
+function setSpeaking(value: boolean): void {
+  if (speakingNow === value) return;
+  speakingNow = value;
+  speakingListeners.forEach((listener) => listener());
+}
+
+/** Para `useSyncExternalStore`: avisa cuando empieza o termina la voz. */
+export function subscribeSpeaking(listener: () => void): () => void {
+  speakingListeners.add(listener);
+  return () => speakingListeners.delete(listener);
+}
+
+export function isSpeakingNow(): boolean {
+  return speakingNow;
 }
