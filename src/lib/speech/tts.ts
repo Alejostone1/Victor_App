@@ -35,34 +35,93 @@ function normalizeLang(lang: string): string {
 }
 
 /** Prioriza voces en-US "Google" o "Natural", luego cualquier en-US, luego cualquier inglés. */
-async function pickVoice(): Promise<SpeechSynthesisVoice | null> {
-  if (cachedVoice) return cachedVoice;
-  const voices = await loadVoices();
+function chooseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const target = SPEECH_CONFIG.lang.toLowerCase();
   const enUs = voices.filter((v) => normalizeLang(v.lang) === target);
-  const preferred = enUs.find((v) => /google|natural/i.test(v.name));
+  const preferred = enUs.find((v) => /google|natural|samantha/i.test(v.name));
   const anyEnglish = voices.find((v) => normalizeLang(v.lang).startsWith("en"));
-  cachedVoice = preferred ?? enUs[0] ?? anyEnglish ?? null;
-  return cachedVoice;
+  return preferred ?? enUs[0] ?? anyEnglish ?? null;
 }
 
-/** Lee el texto en inglés. Cancela cualquier audio anterior. Resuelve al terminar. */
-export async function speak(text: string, opts: { slow?: boolean } = {}): Promise<void> {
-  if (!isSpeechSynthesisSupported()) return;
+/** Busca la voz sin esperar: si aún no hay voces, la carga en segundo plano para la próxima vez. */
+function voiceNow(): SpeechSynthesisVoice | null {
+  if (cachedVoice) return cachedVoice;
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length > 0) {
+    cachedVoice = chooseVoice(voices);
+    return cachedVoice;
+  }
+  void loadVoices().then((loaded) => {
+    cachedVoice ??= chooseVoice(loaded);
+  });
+  return null;
+}
+
+/** Llamar al cargar la app para tener la voz lista antes del primer toque. */
+export function warmUpVoices(): void {
+  if (isSpeechSynthesisSupported()) voiceNow();
+}
+
+/**
+ * Lee el texto en inglés. Cancela cualquier audio anterior. Resuelve al terminar.
+ * `speechSynthesis.speak` se llama sin `await` previo: iPhone (Safari) solo deja
+ * sonar la voz si se llama en el mismo toque del usuario; si esperamos a las voces, queda mudo.
+ */
+export function speak(text: string, opts: { slow?: boolean } = {}): Promise<void> {
+  if (!isSpeechSynthesisSupported()) return Promise.resolve();
   const synth = window.speechSynthesis;
   synth.cancel();
+  // Safari a veces deja la síntesis en pausa tras cancelar o al volver a la pestaña.
+  if (synth.paused) synth.resume();
 
-  const voice = await pickVoice();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = SPEECH_CONFIG.lang;
   utterance.rate = opts.slow ? SPEECH_CONFIG.slowRate : defaultRate;
+  const voice = voiceNow();
   if (voice) utterance.voice = voice;
 
-  await new Promise<void>((resolve) => {
-    utterance.onend = () => resolve();
-    utterance.onerror = () => resolve();
+  return new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      resolve();
+    };
+    // Si el navegador nunca avisa el final (pasa en iOS), no dejamos botones bloqueados.
+    const guard = setTimeout(finish, Math.max(4000, text.length * 180));
+    utterance.onend = finish;
+    utterance.onerror = finish;
     synth.speak(utterance);
   });
+}
+
+let unlocked = false;
+
+/**
+ * iPhone solo deja hablar si la primera voz sale de un toque del usuario.
+ * Llamar en el toque cuando la voz llegará después (p. ej. la respuesta del tutor).
+ */
+export function unlockSpeech(): void {
+  if (unlocked || !isSpeechSynthesisSupported()) return;
+  unlocked = true;
+  const silent = new SpeechSynthesisUtterance(" ");
+  silent.volume = 0;
+  silent.lang = SPEECH_CONFIG.lang;
+  window.speechSynthesis.speak(silent);
+  voiceNow();
+}
+
+// El primer toque en cualquier parte desbloquea la voz, para que el audio que
+// suena solo (al abrir un ejercicio o al llegar la respuesta del tutor) se oiga en iPhone.
+if (typeof document !== "undefined") {
+  const onFirstTouch = () => {
+    unlockSpeech();
+    document.removeEventListener("touchend", onFirstTouch, true);
+    document.removeEventListener("click", onFirstTouch, true);
+  };
+  document.addEventListener("touchend", onFirstTouch, true);
+  document.addEventListener("click", onFirstTouch, true);
 }
 
 export function stopSpeaking(): void {

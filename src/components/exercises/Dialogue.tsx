@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import type { DialogueLine } from "@/lib/content/schema";
 import { SPEECH_CONFIG, UI_STRINGS } from "@/lib/config";
+import { speechNotSupportedMessage } from "@/lib/speech/stt";
 import { playCorrect, playWrong } from "@/lib/sound";
 import { speak, stopSpeaking } from "@/lib/speech/tts";
 import { cn } from "@/lib/utils";
@@ -190,7 +191,7 @@ function UserTurn({ line, onDone }: { line: DialogueLine; onDone: (score: number
 
       {supported === false ? (
         <>
-          <p className="rounded-2xl bg-error-soft p-3 text-center font-semibold">{UI_STRINGS.speechNotSupported}</p>
+          <p className="rounded-2xl bg-error-soft p-3 text-center font-semibold">{speechNotSupportedMessage()}</p>
           <Button onClick={() => onDone(null)}>{t.dialogueSaid}</Button>
         </>
       ) : (

@@ -1,5 +1,6 @@
 // Voz a texto con webkitSpeechRecognition (sección 8). No existe en Firefox.
 import { SPEECH_CONFIG, UI_STRINGS } from "@/lib/config";
+import { isIOS } from "@/lib/speech/platform";
 
 // Tipos mínimos: lib.dom no declara el constructor SpeechRecognition.
 type RecognitionAlternative = { transcript: string; confidence: number };
@@ -34,11 +35,32 @@ export function isSpeechRecognitionSupported(): boolean {
   return getRecognitionConstructor() !== null;
 }
 
-export type SpeechErrorCode = "not-supported" | "not-allowed" | "no-speech" | "network" | "audio-capture" | "unknown";
+export type SpeechErrorCode =
+  | "not-supported"
+  | "not-allowed"
+  | "service-off"
+  | "no-speech"
+  | "network"
+  | "audio-capture"
+  | "unknown";
+
+/** Mensaje en español para cada error; en iPhone da los pasos de la app Ajustes. */
+export function speechErrorMessage(code: SpeechErrorCode): string {
+  if (isIOS()) {
+    const ios = UI_STRINGS.speechErrorsIOS as Partial<Record<SpeechErrorCode, string>>;
+    if (ios[code]) return ios[code];
+  }
+  return UI_STRINGS.speechErrors[code];
+}
+
+/** Aviso cuando el navegador no tiene reconocimiento de voz. */
+export function speechNotSupportedMessage(): string {
+  return speechErrorMessage("not-supported");
+}
 
 export class SpeechError extends Error {
   constructor(public readonly code: SpeechErrorCode) {
-    super(UI_STRINGS.speechErrors[code]);
+    super(speechErrorMessage(code));
     this.name = "SpeechError";
   }
 }
@@ -46,8 +68,10 @@ export class SpeechError extends Error {
 function toErrorCode(error: string): SpeechErrorCode {
   switch (error) {
     case "not-allowed":
-    case "service-not-allowed":
       return "not-allowed";
+    case "service-not-allowed":
+      // En iPhone significa que Siri/Dictado está apagado; en Chrome, que se negó el permiso.
+      return isIOS() ? "service-off" : "not-allowed";
     case "no-speech":
       return "no-speech";
     case "network":

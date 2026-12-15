@@ -8,7 +8,7 @@ import { useSpeechRecognitionSupport } from "@/components/lesson/Pronunciation";
 import { Button } from "@/components/ui/Button";
 import { UI_STRINGS } from "@/lib/config";
 import { listen, SpeechError } from "@/lib/speech/stt";
-import { setVoiceRate, speak, stopSpeaking } from "@/lib/speech/tts";
+import { setVoiceRate, speak, stopSpeaking, unlockSpeech } from "@/lib/speech/tts";
 import { parseTutorReply, STREAM_AUTH_ERROR_MARK, STREAM_BUSY_MARK, STREAM_ERROR_MARK, stripStreamMarks } from "@/lib/tutor/format";
 import { TUTOR_SCENARIOS, type TutorScenario } from "@/lib/tutor/scenarios";
 import { cn } from "@/lib/utils";
@@ -95,6 +95,7 @@ export function TutorChat({ enabled, voiceRate }: Props) {
 
   function start(next: TutorScenario) {
     stopSpeaking();
+    unlockSpeech();
     setScenario(next);
     setMessages([]);
     void requestReply(next, []);
@@ -113,6 +114,7 @@ export function TutorChat({ enabled, voiceRate }: Props) {
     const content = text.trim();
     if (!scenario || !content || streaming) return;
     stopSpeaking();
+    unlockSpeech();
     setInput("");
     void requestReply(scenario, [...messages, { role: "user", content }]);
   }
@@ -121,6 +123,7 @@ export function TutorChat({ enabled, voiceRate }: Props) {
     setMicError(null);
     setListening(true);
     stopSpeaking();
+    unlockSpeech();
     try {
       const { transcript } = await listen({ timeoutMs: 8000 });
       submit(transcript);

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { UI_STRINGS } from "@/lib/config";
-import { isSpeechRecognitionSupported, listen, SpeechError } from "@/lib/speech/stt";
-import { isSpeechSynthesisSupported, speak } from "@/lib/speech/tts";
+import { isSpeechRecognitionSupported, listen, SpeechError, speechNotSupportedMessage } from "@/lib/speech/stt";
+import { isIOS } from "@/lib/speech/platform";
+import { isSpeechSynthesisSupported, speak, warmUpVoices } from "@/lib/speech/tts";
 import { cn } from "@/lib/utils";
 
 const t = UI_STRINGS.onboarding;
@@ -21,6 +22,11 @@ export function AudioCheck() {
   const support = tts === null || stt === null ? null : { tts, stt };
   const [speaking, setSpeaking] = useState(false);
   const [mic, setMic] = useState<MicState>({ kind: "idle" });
+  const ios = useSyncExternalStore(noopSubscribe, isIOS, () => false);
+
+  useEffect(() => {
+    warmUpVoices();
+  }, []);
 
   async function handleListen() {
     setSpeaking(true);
@@ -45,6 +51,7 @@ export function AudioCheck() {
 
       <div className="flex flex-col gap-3">
         <p className="text-muted">{t.audioHint}</p>
+        {ios && <p className="rounded-xl border border-border p-3 text-sm text-muted">{UI_STRINGS.iosSoundHint}</p>}
         <p className="text-xl font-bold" lang="en">
           {t.audioPhrase}
         </p>
@@ -57,7 +64,7 @@ export function AudioCheck() {
 
       <div className="flex flex-col gap-3">
         {support?.stt === false ? (
-          <p className="rounded-xl bg-error-soft p-3 font-semibold">{UI_STRINGS.speechNotSupported}</p>
+          <p className="rounded-xl bg-error-soft p-3 font-semibold">{speechNotSupportedMessage()}</p>
         ) : (
           <>
             <p className="text-muted">{t.micHint}</p>

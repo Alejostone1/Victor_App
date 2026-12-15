@@ -274,7 +274,20 @@ export const UI_STRINGS = {
     network: "Parece que no hay internet. El micrófono la necesita para entenderte.",
     "audio-capture": "No encontré un micrófono en este dispositivo.",
     unknown: "Algo salió mal con el micrófono. Intenta de nuevo.",
+    "service-off": "El reconocimiento de voz está apagado en este dispositivo. Intenta de nuevo en un momento.",
   },
+  // En iPhone los permisos se cambian en la app Ajustes (no hay candado junto a la dirección).
+  speechErrorsIOS: {
+    "not-supported":
+      "Tu iPhone no deja usar el micrófono en esta app. Abre la app en Safari y revisa que el iPhone esté actualizado.",
+    "not-allowed":
+      "Necesito permiso para usar el micrófono. En el iPhone abre Ajustes → Safari → Micrófono y elige «Permitir». Si usas Chrome: Ajustes → Chrome → activa «Micrófono». Luego vuelve aquí y toca otra vez el micrófono.",
+    "service-off":
+      "El iPhone tiene apagado el dictado, y la app lo necesita para entenderte. Abre Ajustes → General → Teclado y activa «Dictado». Luego vuelve aquí y toca otra vez el micrófono.",
+  },
+  // Aviso de sonido para iPhone: con el interruptor de silencio activado la voz no suena.
+  iosSoundHint:
+    "En iPhone: si no oyes nada, revisa el botón de silencio al costado del teléfono (que no se vea la raya naranja) y sube el volumen con los botones laterales.",
   home: {
     streakDays: (n: number) => (n === 1 ? "1 día" : `${n} días`),
     streakLabel: "Racha",

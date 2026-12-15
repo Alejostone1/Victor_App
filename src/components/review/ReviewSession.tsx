@@ -18,6 +18,7 @@ import {
 } from "@/components/lesson/Pronunciation";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { SPEECH_CONFIG, UI_STRINGS } from "@/lib/config";
+import { speechNotSupportedMessage } from "@/lib/speech/stt";
 import { saveReviewSession, type ReviewSessionInput, type ReviewSessionOutput } from "@/lib/review/actions";
 import { playComplete, playCorrect, playWrong } from "@/lib/sound";
 import { setVoiceRate, speak, stopSpeaking } from "@/lib/speech/tts";
@@ -263,7 +264,7 @@ function SpeakCard({ item, onDone }: CardProps) {
       {supported === false || selfRate ? (
         <>
           {supported === false && (
-            <p className="rounded-2xl bg-error-soft p-4 text-center font-semibold">{UI_STRINGS.speechNotSupported}</p>
+            <p className="rounded-2xl bg-error-soft p-4 text-center font-semibold">{speechNotSupportedMessage()}</p>
           )}
           <ActionBar>
             <RateButtons onRate={(quality) => onDone({ quality, score: null })} />

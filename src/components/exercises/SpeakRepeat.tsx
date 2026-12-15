@@ -12,6 +12,7 @@ import {
 } from "@/components/lesson/Pronunciation";
 import { Button } from "@/components/ui/Button";
 import { SPEECH_CONFIG, UI_STRINGS } from "@/lib/config";
+import { speechNotSupportedMessage } from "@/lib/speech/stt";
 import { playCorrect, playWrong } from "@/lib/sound";
 import type { ExerciseProps } from "./types";
 
@@ -70,7 +71,7 @@ export function SpeakRepeat({ exercise, retry, onAnswer }: ExerciseProps<"speak_
       </div>
 
       {supported === false ? (
-        <p className="rounded-2xl bg-error-soft p-4 text-center font-semibold">{UI_STRINGS.speechNotSupported}</p>
+        <p className="rounded-2xl bg-error-soft p-4 text-center font-semibold">{speechNotSupportedMessage()}</p>
       ) : (
         <div className="flex flex-col items-center gap-4" aria-live="polite">
           {state.kind === "result" ? (
